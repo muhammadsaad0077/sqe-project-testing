@@ -1,0 +1,16 @@
+Performance Testing Comparison (JMeter)
+Metric	                Test 1	Test 2	Change
+Number of Samples	      5	     20	     Increased 4×
+Average Response Time	 10 ms	 11 ms	 Increased by 1 ms
+Throughput	1.2/sec	5.2/sec	Increased
+Error Rate	0.00%	0.00%	No change
+
+Brief performance explanation
+- Average Response Time: Increased slightly from 10 ms to 11 ms. This means requests took slightly longer on average, but the difference is very small.
+- Throughput: Increased from 1.2 requests/sec to 5.2 requests/sec. The system handled a higher number of requests per second in the second test.
+- Error Rate: Remained at 0.00% in both tests. All requests were successful, with no recorded errors.
+
+Conclusion: In the second test, the system handled a higher load (20 samples
+ instead of 5) and achieved significantly higher throughput, while the average
+  response time increased only slightly from 10 ms to 11 ms. The error rate 
+  remained at 0%, indicating that the system performed well under the increased load.

@@ -1,0 +1,310 @@
+{
+  "info": {
+    "_postman_id": "f99ed4fa-43e6-4016-af2d-a632a5e40faa",
+    "name": "exampro",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "39234390",
+    "_collection_link": "https://go.postman.co/collection/39234390-f99ed4fa-43e6-4016-af2d-a632a5e40faa?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "adminLogin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. Verify HTTP status code\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\nconst jsonData = pm.response.json();\n\n// 2. Verify successful login\npm.test(\"Login is successful\", function () {\n    pm.expect(jsonData.success).to.eql(true);\n});\n\n// 3. Verify JWT token\npm.test(\"JWT token is returned\", function () {\n    pm.expect(jsonData.data.token).to.be.a(\"string\").and.not.empty;\n});\n\n// 4. Verify admin user details\npm.test(\"Admin user details are correct\", function () {\n    pm.expect(jsonData.data.user.email).to.eql(\"admin@exampro.com\");\n    pm.expect(jsonData.data.user.role).to.eql(\"admin\");\n});\n\n// 5. Save token for subsequent requests\npm.collectionVariables.set(\"token\", jsonData.data.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@exampro.com\",\n  \"password\": \"admin123\"\n}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/auth/login",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "createExamination",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. Verify HTTP status code\npm.test(\"Status code is 201\", function () {\n    pm.response.to.have.status(201);\n});\n\nconst jsonData = pm.response.json();\n\n// 2. Verify successful examination creation\npm.test(\"Examination is created successfully\", function () {\n    pm.expect(jsonData.success).to.eql(true);\n});\n\n// 3. Locate created examination\nconst exam = jsonData.data.exam;\n\n// 4. Verify examination details\npm.test(\"Created examination contains correct details\", function () {\n    pm.expect(exam).to.be.an(\"object\");\n    pm.expect(exam).to.have.property(\"title\");\n    pm.expect(exam).to.have.property(\"duration\");\n    pm.expect(exam).to.have.property(\"totalMarks\");\n});\n\n// 5. Verify examination status\npm.test(\"New examination status is Draft\", function () {\n    pm.expect(exam.status).to.eql(\"Draft\");\n});\n\n// 6. Verify duration and total marks\npm.test(\"Examination values are correct\", function () {\n    pm.expect(exam.duration).to.eql(30);\n    pm.expect(exam.totalMarks).to.eql(20);\n});\n\n// 7. Save examination ID for subsequent requests\npm.collectionVariables.set(\"examId\", exam._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0foj}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Software Quality Engineering\",\n  \"description\": \"A quiz related to the blackbox testing\",\n  \"category\": \"Software Testing\",\n  \"duration\": 30,\n  \"totalMarks\": 20,\n  \"passingMarks\": 8,\n  \"startTime\": \"2030-01-01T09:00:00.000Z\",\n  \"endTime\": \"2030-01-01T10:00:00.000Z\"\n}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/exams",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "exams"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "updateExamination",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. Verify HTTP status code is 200\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\nconst jsonData = pm.response.json();\n\n// Locate the updated exam object (handles data.exam or data directly)\nconst exam = jsonData.data?.exam || jsonData.data || jsonData;\n\n// 2. Verify response contains updated examination details\npm.test(\"Response contains examination details\", function () {\n    pm.expect(exam).to.be.an(\"object\");\n    pm.expect(exam).to.have.property(\"description\");\n    pm.expect(exam).to.have.property(\"duration\");\n});\n\n// 3. Verify description is updated\npm.test(\"Examination description is updated\", function () {\n    pm.expect(exam.description).to.eql(\"A quiz related to the blackbox and whitebox testing\");\n});\n\n// 4. Verify duration changed to 45 minutes\npm.test(\"Duration changed to 30 minutes\", function () {\n    pm.expect(exam.duration).to.eql(30);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0foj}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"A quiz related to the blackbox and whitebox testing\",\n  \"duration\": 30\n}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/exams/6b0aef05143efbf20eedbaac",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "exams",
+            "6b0aef05143efbf20eedbaac"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "negativeTestCreation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. Verify HTTP status code\npm.test(\"Status code is 400\", function () {\n    pm.response.to.have.status(400);\n});\n\nconst jsonData = pm.response.json();\n\n// 2. Verify request failed\npm.test(\"Invalid request is rejected\", function () {\n    pm.expect(jsonData.success).to.eql(false);\n});\n\n// 3. Verify error message is returned\npm.test(\"Validation error message is returned\", function () {\n    pm.expect(jsonData.message).to.be.a(\"string\").and.not.empty;\n});\n\n// 4. Verify error is related to duration\npm.test(\"Error message identifies invalid duration\", function () {\n    pm.expect(jsonData.message.toLowerCase()).to.include(\"duration\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0foj}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Invalid Examination Testing\",\n  \"category\": \"Software Testing\",\n  \"duration\": 0,\n  \"totalMarks\": 20,\n  \"passingMarks\": 8,\n  \"startTime\": \"2030-01-01T09:00:00.000Z\",\n  \"endTime\": \"2030-01-01T10:00:00.000Z\"\n}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/exams/",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "exams",
+            ""
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "deleteExamination",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. Verify HTTP status code\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\nconst jsonData = pm.response.json();\n\n// 2. Verify successful deletion\npm.test(\"Examination is deleted successfully\", function () {\n    pm.expect(jsonData.success).to.eql(true);\n});\n\n// 3. Verify deletion confirmation message\npm.test(\"Correct deletion message is returned\", function () {\n    pm.expect(jsonData.message).to.eql(\"Examination deleted\");\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0foj}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/exams/6b092471ee01ec2563aeb136",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "exams",
+            "6b092471ee01ec2563aeb136"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "getAllExamination",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// 1. Verify HTTP status code\npm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\nconst jsonData = pm.response.json();\n\n// 2. Verify successful response\npm.test(\"Response is successful\", function () {\n    pm.expect(jsonData.success).to.eql(true);\n});\n\n// 3. Verify examinations are returned as an array\npm.test(\"Examinations are returned as an array\", function () {\n    pm.expect(jsonData.data.exams).to.be.an(\"array\");\n});\n\n// 4. Verify examination fields\nif (jsonData.data.exams.length > 0) {\n    const exam = jsonData.data.exams[0];\n\n    pm.test(\"Examination contains required fields\", function () {\n        pm.expect(exam).to.have.property(\"title\");\n        pm.expect(exam).to.have.property(\"status\");\n        pm.expect(exam).to.have.property(\"duration\");\n        pm.expect(exam).to.have.property(\"totalMarks\");\n    });\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0foj}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "{{json_web_token_0foj}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@exampro.com\",\n  \"password\": \"admin123\"\n}\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseURL}}/exams",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "exams"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": ""
+    },
+    {
+      "key": "json_web_token_0foj",
+      "secret": true
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "examId",
+      "value": ""
+    }
+  ]
+}

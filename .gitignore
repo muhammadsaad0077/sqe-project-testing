@@ -7,4 +7,3 @@ dist/
 .DS_Store
 testing/reports/*
 !testing/reports/.gitkeep
-README.md
